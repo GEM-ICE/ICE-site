@@ -126,7 +126,8 @@ export default async function Page({
             {previous ? (
               <Link
                 href={`/blog/${previous.slug}`}
-                className="group flex-1 rounded-lg border border-border p-4 transition-colors hover:border-accent/50 sm:max-w-[50%]"
+                data-spotlight
+                className="glass glass-hover glass-spotlight group flex-1 rounded-xl p-4 backdrop-blur-xl backdrop-saturate-150 sm:max-w-[50%]"
               >
                 <span className="text-xs text-muted-foreground">上一篇</span>
                 <span className="mt-1 block font-medium transition-colors group-hover:text-accent">
@@ -139,7 +140,8 @@ export default async function Page({
             {next ? (
               <Link
                 href={`/blog/${next.slug}`}
-                className="group flex-1 rounded-lg border border-border p-4 text-left transition-colors hover:border-accent/50 sm:max-w-[50%] sm:text-right"
+                data-spotlight
+                className="glass glass-hover glass-spotlight group flex-1 rounded-xl p-4 text-left backdrop-blur-xl backdrop-saturate-150 sm:max-w-[50%] sm:text-right"
               >
                 <span className="text-xs text-muted-foreground">下一篇</span>
                 <span className="mt-1 block font-medium transition-colors group-hover:text-accent">

@@ -7,7 +7,8 @@ export function ProjectCard({ project }: { project: Project }) {
   return (
     <Link
       href={`/projects/${project.slug}`}
-      className="glass glass-hover group flex h-full w-full flex-col rounded-xl p-6 backdrop-blur-xl backdrop-saturate-150 sm:p-7"
+      data-spotlight
+      className="glass glass-hover glass-spotlight group flex h-full w-full flex-col rounded-xl p-6 backdrop-blur-xl backdrop-saturate-150 hover:-translate-y-0.5 sm:p-7"
     >
       <div className="flex items-start justify-between gap-3">
         <h3 className="text-lg font-semibold transition-colors group-hover:text-accent">

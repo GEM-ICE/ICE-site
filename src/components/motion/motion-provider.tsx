@@ -65,10 +65,74 @@ export function MotionProvider() {
       })
     }, 1000)
 
+    // 冰面聚光扫光：单一 document 级指针监听 + rAF 合并，
+    // 让所有带 data-spotlight 的 Server Component 卡片零侵入获得鼠标冷光折射。
+    const canSpotlight =
+      window.matchMedia("(hover: hover) and (pointer: fine)").matches &&
+      !window.matchMedia("(prefers-reduced-motion: reduce)").matches
+
+    let activeCard: HTMLElement | null = null
+    let spotRaf = 0
+    let lastEvent: PointerEvent | null = null
+
+    const clearActiveCard = () => {
+      if (!activeCard) return
+      activeCard.removeAttribute("data-spot-active")
+      activeCard = null
+    }
+
+    const flushSpotlight = () => {
+      spotRaf = 0
+      const event = lastEvent
+      lastEvent = null
+      if (!event) return
+
+      const target = event.target instanceof Element
+        ? event.target.closest<HTMLElement>("[data-spotlight]")
+        : null
+
+      if (!target) {
+        clearActiveCard()
+        return
+      }
+
+      if (activeCard && activeCard !== target) {
+        activeCard.removeAttribute("data-spot-active")
+      }
+
+      const rect = target.getBoundingClientRect()
+      target.style.setProperty("--spot-x", `${(event.clientX - rect.left).toFixed(1)}px`)
+      target.style.setProperty("--spot-y", `${(event.clientY - rect.top).toFixed(1)}px`)
+      target.setAttribute("data-spot-active", "true")
+      activeCard = target
+    }
+
+    const onPointerMove = (event: PointerEvent) => {
+      lastEvent = event
+      if (!spotRaf) spotRaf = window.requestAnimationFrame(flushSpotlight)
+    }
+
+    const onPointerOut = (event: PointerEvent) => {
+      if (event.relatedTarget === null) clearActiveCard()
+    }
+
+    if (canSpotlight) {
+      document.addEventListener("pointermove", onPointerMove, { passive: true })
+      document.addEventListener("pointerout", onPointerOut, { passive: true })
+      window.addEventListener("blur", clearActiveCard)
+    }
+
     return () => {
       window.clearTimeout(fallback)
       observer.disconnect()
       mo.disconnect()
+      if (canSpotlight) {
+        document.removeEventListener("pointermove", onPointerMove)
+        document.removeEventListener("pointerout", onPointerOut)
+        window.removeEventListener("blur", clearActiveCard)
+        if (spotRaf) window.cancelAnimationFrame(spotRaf)
+        clearActiveCard()
+      }
     }
   }, [])
 

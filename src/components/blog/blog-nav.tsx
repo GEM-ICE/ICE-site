@@ -132,37 +132,45 @@ export function BlogNav({
                 </span>
               </button>
 
-              {expanded && (
-                <ul className="mt-1 flex flex-col">
-                  {group.list.length === 0 ? (
-                    <li className="px-2.5 py-2 text-sm text-muted-foreground">
-                      {filtering ? "无匹配结果" : `暂无${group.label}`}
-                    </li>
-                  ) : (
-                    group.list.map((post) => {
-                      const href = `/blog/${post.slug}`
-                      const active = pathname === href
-                      return (
-                        <li key={post.slug}>
-                          <Link
-                            href={href}
-                            onClick={() => setOpen(false)}
-                            aria-current={active ? "page" : undefined}
-                            className={cn(
-                              "block rounded-md px-2.5 py-1.5 text-sm leading-snug break-words transition-colors",
-                              active
-                                ? "bg-accent/10 font-medium text-accent"
-                                : "text-muted-foreground hover:bg-foreground/5 hover:text-foreground",
-                            )}
-                          >
-                            {post.title}
-                          </Link>
-                        </li>
-                      )
-                    })
-                  )}
-                </ul>
-              )}
+              <div
+                className={cn(
+                  "grid transition-[grid-template-rows,opacity] duration-250 ease-[cubic-bezier(0.22,0.61,0.36,1)]",
+                  expanded ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0",
+                )}
+                inert={!expanded}
+              >
+                <div className="overflow-hidden">
+                  <ul className="mt-1 flex flex-col">
+                    {group.list.length === 0 ? (
+                      <li className="px-2.5 py-2 text-sm text-muted-foreground">
+                        {filtering ? "无匹配结果" : `暂无${group.label}`}
+                      </li>
+                    ) : (
+                      group.list.map((post) => {
+                        const href = `/blog/${post.slug}`
+                        const active = pathname === href
+                        return (
+                          <li key={post.slug}>
+                            <Link
+                              href={href}
+                              onClick={() => setOpen(false)}
+                              aria-current={active ? "page" : undefined}
+                              className={cn(
+                                "block rounded-md px-2.5 py-1.5 text-sm leading-snug break-words transition-colors",
+                                active
+                                  ? "bg-accent/12 font-medium text-accent"
+                                  : "text-muted-foreground hover:bg-foreground/5 hover:text-foreground",
+                              )}
+                            >
+                              {post.title}
+                            </Link>
+                          </li>
+                        )
+                      })
+                    )}
+                  </ul>
+                </div>
+              </div>
             </div>
           )
         })}
@@ -183,37 +191,48 @@ export function BlogNav({
 
       <aside
         className={cn(
-          "blog-nav-scroll glass fixed inset-y-0 left-0 z-40 hidden h-screen w-[18rem] min-w-0 overflow-y-auto overflow-x-hidden overscroll-contain px-3 pb-6 pt-3 backdrop-blur-xl backdrop-saturate-150 md:block lg:w-[20rem]",
-          !desktopVisible && "md:invisible md:pointer-events-none",
+          "blog-nav-scroll glass fixed inset-y-0 left-0 z-40 hidden h-screen w-[18rem] min-w-0 overflow-y-auto overflow-x-hidden overscroll-contain px-3 pb-6 pt-3 backdrop-blur-xl backdrop-saturate-150 transition-[transform,opacity] duration-300 ease-[cubic-bezier(0.22,0.61,0.36,1)] md:block lg:w-[20rem]",
+          desktopVisible
+            ? "translate-x-0 opacity-100"
+            : "pointer-events-none -translate-x-full opacity-0",
         )}
         inert={!desktopVisible}
       >
         {navBody}
       </aside>
 
-      {open && (
-        <div className="fixed inset-0 z-50 md:hidden">
-          <div
-            className="absolute inset-0 bg-black/50"
-            onClick={() => setOpen(false)}
-            aria-hidden="true"
-          />
-          <aside className="absolute left-0 top-0 h-full w-80 max-w-[85vw] overflow-y-auto bg-background p-4 shadow-xl">
-            <div className="mb-4 flex items-center justify-between">
-              <span className="text-sm font-medium text-foreground">文章目录</span>
-              <button
-                type="button"
-                onClick={() => setOpen(false)}
-                aria-label="关闭目录"
-                className="inline-flex h-8 w-8 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-foreground/5 hover:text-foreground"
-              >
-                <X className="h-5 w-5" />
-              </button>
-            </div>
-            {navBody}
-          </aside>
-        </div>
-      )}
+      <div
+        className={cn(
+          "fixed inset-0 z-50 transition-opacity duration-250 md:hidden",
+          open ? "pointer-events-auto opacity-100" : "pointer-events-none opacity-0",
+        )}
+        inert={!open}
+      >
+        <div
+          className="absolute inset-0 bg-black/50 backdrop-blur-[2px]"
+          onClick={() => setOpen(false)}
+          aria-hidden="true"
+        />
+        <aside
+          className={cn(
+            "glass absolute left-0 top-0 h-full w-80 max-w-[85vw] overflow-y-auto bg-[color-mix(in_srgb,var(--background)_92%,transparent)] p-4 shadow-xl backdrop-blur-2xl transition-transform duration-300 ease-[cubic-bezier(0.22,0.61,0.36,1)]",
+            open ? "translate-x-0" : "-translate-x-full",
+          )}
+        >
+          <div className="mb-4 flex items-center justify-between">
+            <span className="text-sm font-medium text-foreground">文章目录</span>
+            <button
+              type="button"
+              onClick={() => setOpen(false)}
+              aria-label="关闭目录"
+              className="inline-flex h-8 w-8 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-foreground/5 hover:text-foreground"
+            >
+              <X className="h-5 w-5" />
+            </button>
+          </div>
+          {navBody}
+        </aside>
+      </div>
     </>
   )
 }

@@ -5,6 +5,7 @@ import { ArrowLeft, ExternalLink } from "lucide-react"
 
 import { getProjectBySlug, projects } from "@/data/projects"
 import { StatusBadge } from "@/components/projects/status-badge"
+import { AgentArchitectureDiagram } from "@/components/projects/agent-architecture-diagram"
 
 export function generateStaticParams() {
   return projects.map((project) => ({ slug: project.slug }))
@@ -69,6 +70,13 @@ export default async function ProjectPage({
           {project.description}
         </p>
 
+        {project.slug === "travel-agent" && (
+          <section data-reveal className="mt-8">
+            <h2 className="mb-3 text-lg font-semibold tracking-tight">系统架构</h2>
+            <AgentArchitectureDiagram />
+          </section>
+        )}
+
         {project.techStack.length > 0 && (
           <section data-reveal className="mt-8">
             <h2 className="text-lg font-semibold tracking-tight">技术栈</h2>
@@ -94,7 +102,7 @@ export default async function ProjectPage({
                   href={project.github}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex h-10 items-center justify-center gap-2 rounded-md border border-border px-4 text-sm font-medium transition-colors hover:bg-muted"
+                  className="glass glass-hover inline-flex h-10 items-center justify-center gap-2 rounded-lg px-4 text-sm font-medium backdrop-blur-md"
                 >
                   <GithubIcon className="h-4 w-4" />
                   {project.github}
@@ -105,7 +113,7 @@ export default async function ProjectPage({
                   href={project.demo}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex h-10 items-center justify-center gap-2 rounded-md border border-border px-4 text-sm font-medium transition-colors hover:bg-muted"
+                  className="glass glass-hover inline-flex h-10 items-center justify-center gap-2 rounded-lg px-4 text-sm font-medium backdrop-blur-md"
                 >
                   <ExternalLink className="h-4 w-4" />
                   在线演示

@@ -9,7 +9,7 @@ export const siteConfig: SiteConfig = {
   url: "https://icedhr.vercel.app/",
   author: "ICE",
   email: "2325043156@qq.com",
-  github: "https://github.com/ICE0803",
+  github: "https://github.com/GEM-ICE",
   nav: [
     { label: "首页", href: "/" },
     { label: "博客", href: "/blog" },
@@ -30,7 +30,7 @@ export const siteConfig: SiteConfig = {
     { label: "强化学习", detail: "跟进 RLHF 与可验证奖励训练" },
   ],
   socials: [
-    { label: "GitHub", href: "https://github.com/ICE0803", icon: "github" },
+    { label: "GitHub", href: "https://github.com/GEM-ICE", icon: "github" },
     { label: "邮箱", href: "mailto:2325043156@qq.com", icon: "mail" },
     { label: "RSS", href: "/rss.xml", icon: "rss" },
   ],

@@ -3,6 +3,7 @@ import { Inter, JetBrains_Mono } from "next/font/google"
 
 import { Header } from "@/components/layout/Header"
 import { Footer } from "@/components/layout/Footer"
+import { AmbientBackdrop } from "@/components/layout/ambient-backdrop"
 import { PageTransition } from "@/components/layout/page-transition"
 import { MotionProvider } from "@/components/motion/motion-provider"
 import { siteConfig } from "@/data/site-config"
@@ -66,6 +67,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <script dangerouslySetInnerHTML={{ __html: motionScript }} />
       </head>
       <body className="flex min-h-full flex-col">
+        <AmbientBackdrop />
         <Header />
         <PageTransition>{children}</PageTransition>
         <Footer />

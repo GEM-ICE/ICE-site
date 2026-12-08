@@ -15,7 +15,7 @@ export const projects: Project[] = [
       "RAG",
     ],
     status: "active",
-    github: "https://github.com/ICE0803/travel_agent",
+    github: "https://github.com/GEM-ICE/travel_agent",
     featured: true,
   },
 ]

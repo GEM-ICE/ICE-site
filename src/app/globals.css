@@ -23,6 +23,24 @@
   --glass-highlight: rgba(214, 240, 255, 0.18);
   --glass-shadow: 0 1px 2px rgba(2, 8, 18, 0.35), 0 8px 24px rgba(2, 8, 18, 0.22);
 
+  /* 冰面光学：卡片聚光扫光 & 背景流动极光 */
+  --spot-surface: rgba(135, 208, 250, 0.11);
+  --spot-border: rgba(165, 225, 255, 0.52);
+  --aurora-1: rgba(111, 195, 240, 0.15);
+  --aurora-2: rgba(94, 168, 232, 0.11);
+  --aurora-3: rgba(140, 218, 252, 0.1);
+  --grid-dot: rgba(165, 215, 245, 0.14);
+  --title-from: #f5faff;
+  --title-to: #9fd6f5;
+
+  /* GitHub 贡献热力图色阶（经典绿，融合深海冰晶底色） */
+  --gh-level-0: rgba(118, 176, 220, 0.08);
+  --gh-level-1: #0e4429;
+  --gh-level-2: #006d32;
+  --gh-level-3: #26a641;
+  --gh-level-4: #39d353;
+  --gh-cell-border: rgba(255, 255, 255, 0.05);
+
   /* 旅行地图配色：只被地图模块消费，不参与全站语义色。
      深色为深海蓝底 + 冰蓝高亮。 */
   --map-surface: rgba(12, 24, 42, 0.55);
@@ -54,6 +72,22 @@
   --glass-border: rgba(24, 92, 132, 0.13);
   --glass-highlight: rgba(255, 255, 255, 0.85);
   --glass-shadow: 0 1px 2px rgba(23, 62, 92, 0.06), 0 8px 24px rgba(23, 62, 92, 0.08);
+
+  --spot-surface: rgba(15, 122, 176, 0.075);
+  --spot-border: rgba(15, 122, 176, 0.42);
+  --aurora-1: rgba(78, 176, 228, 0.16);
+  --aurora-2: rgba(124, 200, 240, 0.13);
+  --aurora-3: rgba(56, 152, 206, 0.1);
+  --grid-dot: rgba(24, 92, 132, 0.11);
+  --title-from: #0f2438;
+  --title-to: #1d6491;
+
+  --gh-level-0: rgba(24, 92, 132, 0.09);
+  --gh-level-1: #9be9a8;
+  --gh-level-2: #40c463;
+  --gh-level-3: #30a14e;
+  --gh-level-4: #216e39;
+  --gh-cell-border: rgba(24, 92, 132, 0.08);
 
   /* 旅行地图配色：浅色为浅灰蓝底 + 清晰的蓝，靠描边与柔和阴影体现悬停。 */
   --map-surface: rgba(232, 241, 248, 0.6);
@@ -184,30 +218,72 @@ html[data-theme-transition="fallback"] *::after {
   }
 }
 
-/* 冰霜底纹：玻璃面背后需要有明暗层次，毛玻璃才看得出来。
-   固定在最底层，不参与滚动与命中测试。 */
-body::before {
-  content: "";
-  position: fixed;
+/* 冰霜极光底纹：替代静止背景，三团柔和光晕以不同长周期缓慢漂移，
+   让全站毛玻璃背后的明暗层次产生细微呼吸感。 */
+@keyframes ice-aurora-drift-1 {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+  50% { transform: translate3d(4vw, 3vh, 0) scale(1.08); }
+}
+
+@keyframes ice-aurora-drift-2 {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+  50% { transform: translate3d(-4vw, 4vh, 0) scale(1.06); }
+}
+
+@keyframes ice-aurora-drift-3 {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+  50% { transform: translate3d(3vw, -3vh, 0) scale(1.07); }
+}
+
+.aurora-orb {
+  position: absolute;
+  border-radius: 9999px;
+  will-change: transform;
+}
+
+.aurora-orb-1 {
+  top: -16rem;
+  left: -10rem;
+  width: 58rem;
+  height: 36rem;
+  background: radial-gradient(closest-side, var(--aurora-1), transparent 72%);
+}
+
+.aurora-orb-2 {
+  top: -8rem;
+  right: -12rem;
+  width: 46rem;
+  height: 34rem;
+  background: radial-gradient(closest-side, var(--aurora-2), transparent 72%);
+}
+
+.aurora-orb-3 {
+  bottom: -18rem;
+  left: 24%;
+  width: 54rem;
+  height: 36rem;
+  background: radial-gradient(closest-side, var(--aurora-3), transparent 74%);
+}
+
+html[data-motion="on"] .aurora-orb-1 {
+  animation: ice-aurora-drift-1 24s ease-in-out infinite;
+}
+
+html[data-motion="on"] .aurora-orb-2 {
+  animation: ice-aurora-drift-2 30s ease-in-out infinite;
+}
+
+html[data-motion="on"] .aurora-orb-3 {
+  animation: ice-aurora-drift-3 36s ease-in-out infinite;
+}
+
+.ice-grid-veil {
+  position: absolute;
   inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  background:
-    radial-gradient(
-      55rem 32rem at 12% -8%,
-      color-mix(in srgb, var(--accent) 13%, transparent),
-      transparent 70%
-    ),
-    radial-gradient(
-      42rem 30rem at 92% 6%,
-      color-mix(in srgb, var(--accent) 8%, transparent),
-      transparent 72%
-    ),
-    radial-gradient(
-      50rem 34rem at 50% 108%,
-      color-mix(in srgb, var(--accent) 9%, transparent),
-      transparent 74%
-    );
+  background-image: radial-gradient(var(--grid-dot) 1px, transparent 1px);
+  background-size: 28px 28px;
+  -webkit-mask-image: radial-gradient(ellipse 75% 58% at 50% 18%, #000 18%, transparent 82%);
+  mask-image: radial-gradient(ellipse 75% 58% at 50% 18%, #000 18%, transparent 82%);
 }
 
 /* 统一焦点样式 */
@@ -234,9 +310,10 @@ body::before {
 /* 悬停时微微提亮，像光线扫过冰面 */
 .glass-hover {
   transition:
-    background-color 200ms ease,
-    border-color 200ms ease,
-    box-shadow 200ms ease;
+    background-color 220ms ease,
+    border-color 220ms ease,
+    box-shadow 220ms ease,
+    transform 220ms cubic-bezier(0.22, 0.61, 0.36, 1);
 }
 
 .glass-hover:hover {
@@ -245,6 +322,220 @@ body::before {
     var(--glass-shadow),
     inset 0 1px 0 var(--glass-highlight),
     0 0 0 1px color-mix(in srgb, var(--accent) 18%, transparent);
+}
+
+/* 冰面聚光扫光卡片：由 MotionProvider 写入 --spot-x / --spot-y，
+   ::before 渲染冰面柔和冷光斑，::after 仅沿 1px 圆角边框折射高光。 */
+.glass-spotlight {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+
+.glass-spotlight::before,
+.glass-spotlight::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 280ms ease;
+}
+
+.glass-spotlight::before {
+  z-index: -1;
+  background: radial-gradient(
+    26rem circle at var(--spot-x, 50%) var(--spot-y, 50%),
+    var(--spot-surface),
+    transparent 62%
+  );
+}
+
+.glass-spotlight::after {
+  padding: 1px;
+  background: radial-gradient(
+    18rem circle at var(--spot-x, 50%) var(--spot-y, 50%),
+    var(--spot-border),
+    transparent 60%
+  );
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  mask-composite: exclude;
+}
+
+.glass-spotlight[data-spot-active="true"]::before,
+.glass-spotlight[data-spot-active="true"]::after {
+  opacity: 1;
+}
+
+/* 克制的冰晶标题明度层次 */
+.ice-title-gradient {
+  background-image: linear-gradient(115deg, var(--title-from) 24%, var(--title-to) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* 主按钮：冰蓝柔光 + 悬停斜向掠光 */
+.ice-btn-primary {
+  position: relative;
+  overflow: hidden;
+  box-shadow:
+    0 1px 2px rgba(2, 8, 18, 0.2),
+    0 8px 24px -6px color-mix(in srgb, var(--accent) 45%, transparent);
+  transition:
+    background-color 200ms ease,
+    box-shadow 220ms ease,
+    transform 160ms ease;
+}
+
+.ice-btn-primary::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    110deg,
+    transparent 20%,
+    rgba(255, 255, 255, 0.32) 50%,
+    transparent 80%
+  );
+  transform: translateX(-120%);
+  transition: transform 620ms cubic-bezier(0.22, 0.61, 0.36, 1);
+  pointer-events: none;
+}
+
+.ice-btn-primary:hover {
+  box-shadow:
+    0 2px 6px rgba(2, 8, 18, 0.24),
+    0 12px 30px -6px color-mix(in srgb, var(--accent) 62%, transparent);
+}
+
+.ice-btn-primary:hover::after {
+  transform: translateX(120%);
+}
+
+.ice-btn-primary:active {
+  transform: scale(0.98);
+}
+
+/* 状态胶囊脉冲点 */
+@keyframes ice-pulse-ring {
+  0% {
+    transform: scale(0.9);
+    opacity: 0.75;
+  }
+  70%, 100% {
+    transform: scale(2.3);
+    opacity: 0;
+  }
+}
+
+html[data-motion="on"] .ice-pulse-dot::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  background: currentColor;
+  animation: ice-pulse-ring 2.6s cubic-bezier(0.22, 0.61, 0.36, 1) infinite;
+}
+
+/* 项目架构拓扑画布：柔和冷调网格 + SVG 脉冲数据流 */
+.arch-canvas {
+  background-color: color-mix(in srgb, var(--background) 55%, transparent);
+  background-image:
+    radial-gradient(
+      26rem 16rem at 50% 25%,
+      color-mix(in srgb, var(--accent) 12%, transparent),
+      transparent 72%
+    ),
+    radial-gradient(var(--grid-dot) 1px, transparent 1px);
+  background-size: 100% 100%, 20px 20px;
+}
+
+[data-theme="light"] .arch-canvas {
+  background-color: color-mix(in srgb, var(--glass-bg-strong) 75%, transparent);
+}
+
+@keyframes ice-arch-flow {
+  from {
+    stroke-dashoffset: 140;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.arch-flow-line {
+  stroke-dasharray: 16 124;
+  stroke-dashoffset: 140;
+  opacity: 0.35;
+}
+
+html[data-motion="on"] .arch-flow-line {
+  opacity: 0.92;
+  animation: ice-arch-flow 2.8s linear infinite;
+}
+
+html[data-motion="on"] .arch-flow-2 {
+  animation-duration: 3.1s;
+  animation-delay: -0.7s;
+}
+
+html[data-motion="on"] .arch-flow-3 {
+  animation-duration: 2.6s;
+  animation-delay: -1.3s;
+}
+
+html[data-motion="on"] .arch-flow-4 {
+  animation-duration: 3.4s;
+  animation-delay: -1.9s;
+}
+
+/* GitHub 贡献热力图方格 */
+.gh-cell {
+  border: 1px solid var(--gh-cell-border);
+}
+
+.gh-cell-0 { background-color: var(--gh-level-0); }
+.gh-cell-1 { background-color: var(--gh-level-1); }
+.gh-cell-2 { background-color: var(--gh-level-2); }
+.gh-cell-3 { background-color: var(--gh-level-3); }
+.gh-cell-4 {
+  background-color: var(--gh-level-4);
+  box-shadow: 0 0 8px color-mix(in srgb, var(--gh-level-4) 40%, transparent);
+}
+
+[data-theme="light"] .gh-cell-4 {
+  box-shadow: none;
+}
+
+/* 顶部悬浮导航：滚动离开首屏后强化磨砂对比与层次 */
+.nav-pill-bar {
+  transition:
+    background-color 260ms ease,
+    border-color 260ms ease,
+    box-shadow 260ms ease;
+}
+
+.nav-pill-bar[data-scrolled="true"] {
+  background: color-mix(in srgb, var(--background) 74%, var(--glass-bg-strong));
+  border-color: color-mix(in srgb, var(--accent) 26%, var(--glass-border));
+  box-shadow:
+    0 10px 30px -10px rgba(2, 8, 18, 0.45),
+    inset 0 1px 0 var(--glass-highlight);
+}
+
+[data-theme="light"] .nav-pill-bar[data-scrolled="true"] {
+  background: rgba(255, 255, 255, 0.82);
+  box-shadow:
+    0 10px 28px -12px rgba(23, 62, 92, 0.16),
+    inset 0 1px 0 var(--glass-highlight);
 }
 
 /* 博客固定侧栏：目录溢出时内部独立滚动，滚动条低调融入玻璃面。 */
@@ -381,6 +672,19 @@ html[data-motion="on"] [data-page-transition] {
   html[data-motion="on"] [data-page-transition] {
     opacity: 1;
     transform: none;
+  }
+
+  .aurora-orb-1,
+  .aurora-orb-2,
+  .aurora-orb-3,
+  .ice-pulse-dot::after,
+  .arch-flow-line {
+    animation: none !important;
+  }
+
+  .glass-spotlight::before,
+  .glass-spotlight::after {
+    display: none;
   }
 }
 

@@ -1,9 +1,13 @@
+import { Suspense } from "react"
 import type { Metadata } from "next"
 
 import { Hero } from "@/components/home/Hero"
 import { FeaturedProjects } from "@/components/home/FeaturedProjects"
 import { LatestPosts } from "@/components/home/LatestPosts"
-import { Currently } from "@/components/home/Currently"
+import {
+  GithubContributions,
+  GithubContributionsSkeleton,
+} from "@/components/home/github-contributions"
 
 export const dynamic = "force-dynamic"
 
@@ -17,7 +21,9 @@ export default function Home() {
       <Hero />
       <FeaturedProjects />
       <LatestPosts />
-      <Currently />
+      <Suspense fallback={<GithubContributionsSkeleton />}>
+        <GithubContributions />
+      </Suspense>
     </>
   )
 }
